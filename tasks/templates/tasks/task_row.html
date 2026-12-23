@@ -1,0 +1,32 @@
+<li class="task-row">
+    <div class="task-info">
+        <h3>{{ task.title }}</h3>
+        {% if task.description %}<p class="description">{{ task.description }}</p>{% endif %}
+        <div class="task-meta">
+            <span class="badge status-{{ task.status }}">{{ task.get_status_display }}</span>
+            <span class="badge priority-{{ task.priority }}">{{ task.get_priority_display }} priority</span>
+            {% if task.due_date %}
+                {% if task.status != 'completed' and task.due_date < today %}
+                    <span class="badge overdue">Overdue · <time datetime="{{ task.due_date|date:'Y-m-d' }}">{{ task.due_date|date:"M j, Y" }}</time></span>
+                {% else %}
+                    <span>Due <time datetime="{{ task.due_date|date:'Y-m-d' }}">{{ task.due_date|date:"M j, Y" }}</time></span>
+                {% endif %}
+            {% endif %}
+            <span>Added <time datetime="{{ task.created_at|date:'c' }}">{{ task.created_at|date:"M j, Y" }}</time></span>
+        </div>
+    </div>
+    <div class="actions">
+        <form class="status-form" method="post" action="{% url 'tasks:status' task.pk %}{{ query }}">
+            {% csrf_token %}
+            <label class="visually-hidden" for="status-{{ task.pk }}">Status for {{ task.title }}</label>
+            <select id="status-{{ task.pk }}" name="status">
+                {% for value, label in status_choices %}
+                    <option value="{{ value }}"{% if task.status == value %} selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+            <button class="button" type="submit">Update</button>
+        </form>
+        <a class="button" href="{% url 'tasks:edit' task.pk %}{{ query }}" aria-label="Edit {{ task.title }}">Edit</a>
+        <a class="button danger" href="{% url 'tasks:delete' task.pk %}{{ query }}" data-delete-title="{{ task.title }}" aria-label="Delete {{ task.title }}">Delete</a>
+    </div>
+</li>

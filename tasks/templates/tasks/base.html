@@ -1,0 +1,37 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Dashboard · Taskboard{% endblock %}</title>
+    <script src="{% static 'tasks/app.js' %}"></script>
+    <link rel="stylesheet" href="{% static 'tasks/styles.css' %}">
+</head>
+<body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <div class="shell">
+        <aside class="sidebar">
+            <a class="brand" href="{% url 'tasks:dashboard' %}">
+                <span class="brand-mark" aria-hidden="true">✓</span> Taskboard
+            </a>
+            <nav class="navigation" aria-label="Main navigation">
+                <a href="{% url 'tasks:dashboard' %}"{% if active_page == 'dashboard' %} aria-current="page"{% endif %}>Dashboard</a>
+                <a href="{% url 'tasks:create' %}"{% if active_page == 'create' %} aria-current="page"{% endif %}>New task</a>
+                <a href="{% url 'tasks:dashboard' %}?status=pending"{% if active_page == 'pending' %} aria-current="page"{% endif %}>Pending</a>
+                <a href="{% url 'tasks:dashboard' %}?status=in_progress"{% if active_page == 'in_progress' %} aria-current="page"{% endif %}>In progress</a>
+                <a href="{% url 'tasks:dashboard' %}?status=completed"{% if active_page == 'completed' %} aria-current="page"{% endif %}>Completed</a>
+            </nav>
+            <button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false" hidden>
+                <span aria-hidden="true">◐</span> Dark mode
+            </button>
+        </aside>
+        <main class="main" id="main">
+            {% for message in messages %}
+                <div class="notice {{ message.tags }}" role="{% if message.level_tag == 'error' %}alert{% else %}status{% endif %}">{{ message }}</div>
+            {% endfor %}
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+</body>
+</html>

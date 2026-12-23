@@ -1,0 +1,26 @@
+{% extends 'tasks/base.html' %}
+
+{% block title %}{% if task %}Edit task{% else %}New task{% endif %} · Taskboard{% endblock %}
+
+{% block content %}
+    <div class="form-page">
+        <a class="text-link back" href="{% url 'tasks:dashboard' %}{{ query }}">← Back to dashboard</a>
+        <h1>{% if task %}Edit task{% else %}New task{% endif %}</h1>
+        <form class="card task-form" method="post">
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+            {% for field in form %}
+                <div class="field field-{{ field.name }}">
+                    {{ field.label_tag }}
+                    {% if not field.field.required %}<span class="optional">Optional</span>{% endif %}
+                    {{ field }}
+                    {{ field.errors }}
+                </div>
+            {% endfor %}
+            <div class="actions form-actions">
+                <button class="button primary" type="submit">{% if task %}Save changes{% else %}Create task{% endif %}</button>
+                <a class="button" href="{% url 'tasks:dashboard' %}{{ query }}">Cancel</a>
+            </div>
+        </form>
+    </div>
+{% endblock %}
